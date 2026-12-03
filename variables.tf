@@ -71,10 +71,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_smart_detector_alert_rules : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_smart_detector_alert_rules : (
         contains(["FailureAnomaliesDetector", "RequestPerformanceDegradationDetector", "DependencyPerformanceDegradationDetector", "ExceptionVolumeChangedDetector", "TraceSeverityDetector", "MemoryLeakDetector"], v.detector_type)
       )
     ])
     error_message = "must be one of: FailureAnomaliesDetector, RequestPerformanceDegradationDetector, DependencyPerformanceDegradationDetector, ExceptionVolumeChangedDetector, TraceSeverityDetector, MemoryLeakDetector"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_smart_detector_alert_rules : (
+        contains(["Sev4", "Sev1", "Sev3", "Sev2", "Sev0"], v.severity)
+      )
+    ])
+    error_message = "must be one of: Sev4, Sev1, Sev3, Sev2, Sev0"
   }
   validation {
     condition = alltrue([
@@ -100,6 +116,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 12 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
