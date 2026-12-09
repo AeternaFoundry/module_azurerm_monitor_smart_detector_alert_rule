@@ -17,5 +17,15 @@ resource "azurerm_monitor_smart_detector_alert_rule" "monitor_smart_detector_ale
     ids             = each.value.action_group.ids
     webhook_payload = each.value.action_group.webhook_payload
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
