@@ -93,7 +93,15 @@ EOT
         contains(["FailureAnomaliesDetector", "RequestPerformanceDegradationDetector", "DependencyPerformanceDegradationDetector", "ExceptionVolumeChangedDetector", "TraceSeverityDetector", "MemoryLeakDetector"], v.detector_type)
       )
     ])
-    error_message = "must be one of: FailureAnomaliesDetector, RequestPerformanceDegradationDetector, DependencyPerformanceDegradationDetector, ExceptionVolumeChangedDetector, TraceSeverityDetector, MemoryLeakDetector"
+    error_message = "must be one of: \"FailureAnomaliesDetector\", \"RequestPerformanceDegradationDetector\", \"DependencyPerformanceDegradationDetector\", \"ExceptionVolumeChangedDetector\", \"TraceSeverityDetector\", \"MemoryLeakDetector\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_smart_detector_alert_rules : (
+        alltrue([for x in v.scope_resource_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -101,7 +109,7 @@ EOT
         contains(["Sev4", "Sev1", "Sev3", "Sev2", "Sev0"], v.severity)
       )
     ])
-    error_message = "must be one of: Sev4, Sev1, Sev3, Sev2, Sev0"
+    error_message = "must be one of: \"Sev4\", \"Sev1\", \"Sev3\", \"Sev2\", \"Sev0\""
   }
   validation {
     condition = alltrue([
@@ -127,6 +135,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
